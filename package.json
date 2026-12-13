@@ -1,0 +1,15 @@
+{
+  "name": "loto-metodo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Loto Método - gerador de jogos da Lotofácil (app Android via Capacitor)",
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/status-bar": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.2.0"
+  }
+}

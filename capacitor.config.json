@@ -1,0 +1,11 @@
+{
+  "appId": "com.lotometodo.app",
+  "appName": "Loto Método",
+  "webDir": "www",
+  "backgroundColor": "#1E0B3A",
+  "server": { "androidScheme": "https" },
+  "plugins": {
+    "CapacitorHttp": { "enabled": true },
+    "StatusBar": { "backgroundColor": "#1E0B3A", "style": "DARK", "overlaysWebView": false }
+  }
+}
