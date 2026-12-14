@@ -1,0 +1,86 @@
+name: Gerar APK
+
+on:
+  push:
+    branches: [ "**" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar dependências Node
+        run: npm install
+
+      - name: Gerar ícones e splash screen
+        run: npx capacitor-assets generate --android
+
+      - name: Preparar projeto Android no Capacitor
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Compilar APK debug com Gradle
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Assinar APK com keystore/debug.keystore
+        run: |
+          BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
+          ZIPALIGN="$BUILD_TOOLS/zipalign"
+          APKSIGNER="$BUILD_TOOLS/apksigner"
+          RAW_APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          ALIGNED_APK="android/app/build/outputs/apk/debug/app-aligned.apk"
+          mkdir -p dist
+
+          if [ -f "keystore/debug.keystore" ]; then
+            "$ZIPALIGN" -f -p 4 "$RAW_APK" "$ALIGNED_APK"
+            "$APKSIGNER" sign \
+              --ks keystore/debug.keystore \
+              --ks-pass pass:android \
+              --key-pass pass:android \
+              --out "dist/LotoMetodo.apk" \
+              "$ALIGNED_APK"
+          else
+            cp "$RAW_APK" "dist/LotoMetodo.apk"
+          fi
+
+      - name: Enviar APK como Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LotoMetodo-APK
+          path: dist/LotoMetodo.apk
+
+      - name: Publicar LotoMetodo.apk em Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-apk
+          name: Loto Método (APK mais recente)
+          files: dist/LotoMetodo.apk
+          make_latest: true
