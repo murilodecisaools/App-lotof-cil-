@@ -31,7 +31,6 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           api-level: "34"
-          build-tools-version: "34.0.0"
 
       - name: Instalar dependências Node
         run: npm install
